@@ -1,15 +1,20 @@
 # OrangeFox 云编译工程：realme X7 Pro / RMX2121CN
 
-2026-10-07：正在修复内置 Magisk 缺包和 OTA 签名校验不兼容的问题，详见 [Magisk 修复记录](MAGISK-DEVICE-TEST.md)。第 7 轮以下验证不包含实际 root 安装。
+**最新构建为 [第 9 轮 R12.0_1](https://github.com/lbdslbds/orangefox-rmx2121cn/actions/runs/52137991781)，已通过离线检查，未做实机测试。**
+上游版本仍为 R12.0，`_1` 是本机型的维护修订号。安装包为
+`OrangeFox-R12.0_1_FBEv1-CN-Unofficial-RMX2121.zip`。镜像和安装包的 SHA256 见
+[校验清单](reports/build-9/SHA256SUMS.txt)，[离线报告](reports/build-9/offline-check.json)记录了校验范围。
 
-状态：**当前 RMX2121CN 自制 ROM 下，电量显示、完整显示、触摸、ADB、冷启动自动解密、MTP、fastbootd 进出和 Android 启动均已实机通过。第 7 轮 OrangeFox 已留在 recovery 分区。**
+这一版采用 2026 年 12 月 26 日的 [OrangeFox 主程序](https://gitlab.com/OrangeFox/bootable/Recovery/-/commit/f90ffc27bbff67e4e9642bad16c74d9fba26aa0f)
+和 [vendor](https://gitlab.com/OrangeFox/vendor/recovery/-/commit/b901ba936f5f6e10ed95c17c9c4ae549f92b49de)。
+计算 Data 备份大小时会避开尚未解锁的用户目录，无法确认用户解锁状态时会停止备份并提示。
+本次还包含 Linux 主机读取 MTP 日期时的兼容性修复和 CPU 温度读数修复。
+设备树沿用第 8 轮的全宽显示、自动解密、USB、电量和内置 Magisk 30.7 配置。
 
-最新已测试构建：[Actions 第 7 轮](https://github.com/lbdslbds/orangefox-rmx2121cn/actions/runs/37409696589)，
-编译提交 `08024619e4771e15a29dc23186c37c59b4113cd0`。
-安装包为 `OrangeFox-R12.0_FBEv1-CN-Unofficial-RMX2121.zip`。
-本轮修复读取电量服务失败导致的固定 100% 和假充电标志，实机在 100% 和 98% 下均与内核读数一致。
-详见 [电量修复与第 7 轮验证](BATTERY-DEVICE-TEST.md)及 [reports/build-7](reports/build-7)。
-先前核心功能验证保存在 [第 6 轮实机记录](FINAL-DEVICE-TEST.md)。结果限于当前设备、ROM 和凭据配置。
+**最近完成实机验证的是[第 8 轮](reports/build-8/device-check.json)。**
+在本机当前自制 ROM 和凭据配置下，已确认全屏、触摸、电量、ADB、自动解密、MTP、fastbootd 进出和 Android 启动。
+内置 Magisk 安装和恢复原 boot 的验证范围见 [Magisk 记录](MAGISK-DEVICE-TEST.md)。
+历史测试包括[第 7 轮电量修复](BATTERY-DEVICE-TEST.md)和[第 6 轮核心功能](FINAL-DEVICE-TEST.md)。
 
 适配目标是本机自制 ColorOS 移植 ROM：系统声明 Android 17 / API 37，vendor 为
 Android 12 / API 31，内核 4.14.186+。设备为 A-only，独立 recovery 分区 128 MiB，
@@ -25,7 +30,7 @@ Android 12 / API 31，内核 4.14.186+。设备为 A-only，独立 recovery 分�
 5. 若失败，查看 `sync.log`、`build.log`，保留第一处错误的上下文。
 
 工作流手动触发，使用 `ubuntu-22.04` x64、4 并行任务、12 GiB swap，最长 350 分钟。
-使用官方 `actions/checkout` 和 `actions/upload-artifact` v7.0.1（Node 24），固定完整提交 SHA。
+使用官方 `actions/checkout` v7.0.1 和 `actions/upload-artifact` v7.0.2，固定完整提交 SHA。
 它会清理 GitHub 临时虚拟机上的无关 SDK，并检查空间。源同步采用随工程打包的
 官方 OrangeFox sync 脚本，选择 12.1 分支，不会因为系统显示 API 37 就切换到更高
 编译分支。实际 OrangeFox 发布版本由官方源码决定。
@@ -70,13 +75,12 @@ ADB/MTP 模式恢复该选项；第 6 轮已确认无需手动 USB 属性修改�
 及镜像仍需通过构建和产物检查。移除了无源码、且预编译设备 blobs 未引用的
 `ashmemd_aidl_interface-cpp` 和 `libashmemd_client` 两项历史依赖。
 
-来源、镜像哈希和比较结果在 `provenance.json`。官方 sync 脚本提交为
-`53a303ecfb622c516082d3e61dbaa7d9f02f0120`，原版文件保存在
-`vendor-tools/orangefox-sync/`。此副本修正了一处 vendor/twrp 补丁路径：
-`patch-vendor-twrp-fox_12.1.diff` 实际在 `patches/` 子目录。构建脚本在加载 AOSP
+设备树来源和原始内核组件哈希保存在 `provenance.json`。
+`vendor-tools/orangefox-sync/` 使用官方 [v038 同步脚本](https://gitlab.com/OrangeFox/sync/-/commit/d13bd8f021bb3c5223fc354e9e623dd01619f380)。
+上游已经修正 vendor/twrp 的补丁路径。构建脚本在加载 AOSP
 envsetup 时允许可选初始化脚本返回非零，然后核查 lunch/mka 函数并严格检查编译结果。
-每次构建保存实际源码 manifest 和 recovery/vendor 提交，
-用于重现源码状态。官方源分支会继续变化，后续构建不保证与首次完全相同。
+每次构建保存 `manifest.xml`。同步工具额外检出的 OrangeFox 主程序、vendor、vold、update_engine 和 zstd 的实际提交见
+[本轮源码记录](reports/build-9/source-commits.txt)。上游分支会继续变化。
 
 已有的版权声明保留。OrangeFox 源码按其原始许可证使用；对外发布修改后的成品时，
 应同时保留并提供相应源码和修改，预编译内核的对应源码也需要由其原提供者确认。

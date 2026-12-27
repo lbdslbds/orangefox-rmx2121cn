@@ -1,0 +1,11 @@
+{
+  "partitionmanager_upstream_sha256": "0f7edf952a7fd3d782cce71bc0f142b346c64622fe3c0414f65b926234e5acc9",
+  "partitionmanager_patched_sha256": "6d01a9a3e447d8067b35591a2c0451843ad5d5d52857f0ccc94200bdd8ff0878",
+  "init_upstream_sha256": "d6eb97edb36a2af18b9243df3cce976745ad0a35c0e8edd1072fb29ca1eb07a8",
+  "init_patched_sha256": "4118d186a065dfccea60c8aa5a601ae982654f13a6c1fad1452a5cc0287bac91",
+  "changes": [
+    "ROM properties before DE initialization",
+    "single device fastboot USB action"
+  ],
+  "device_test_passed": false
+}

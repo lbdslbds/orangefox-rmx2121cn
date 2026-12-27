@@ -1,0 +1,2 @@
+fc965341fe7105ce5b805095c03bb904c2629e38550674bf6649121d35ccbae7  ./OrangeFox-RMX2121CN-candidate.img
+4ae4d92a44ebc1cd3b57db70a2ec9b99550f0481dd1fd186f2807787c12af3fc  ./OrangeFox-R12.0_1_FBEv1-CN-Unofficial-RMX2121.zip

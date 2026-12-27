@@ -1,0 +1,40 @@
+{
+  "version": "R12.0_1",
+  "upstream_release": "R12.0",
+  "device_revision": 1,
+  "workflow_run": "52137991781",
+  "build_commit": "d590cc4f32fb135ed5421eab7a73011a2e5d63ef",
+  "device": "RMX2121CN",
+  "source_commits": {
+    "bootable/recovery": "f90ffc27bbff67e4e9642bad16c74d9fba26aa0f",
+    "vendor/recovery": "b901ba936f5f6e10ed95c17c9c4ae549f92b49de",
+    "vendor/twrp": "664ac3aa7a569d28d902734c741a629a59bab32d",
+    "system/update_engine": "a98f2a3db3316bc18f378e598123d3bd0d8473f0",
+    "system/vold": "6ac1b0183e6e53bcb52f178b31261e45f90ff074",
+    "external/zstd": "a375e4fc85612babf34c8221f825a86036175ac0"
+  },
+  "image_sha256": "fc965341fe7105ce5b805095c03bb904c2629e38550674bf6649121d35ccbae7",
+  "installer_sha256": "4ae4d92a44ebc1cd3b57db70a2ec9b99550f0481dd1fd186f2807787c12af3fc",
+  "image_bytes": 134217728,
+  "same_kernel_dtb_dtbo_as_build_8": true,
+  "zip_crc_and_embedded_recovery_passed": true,
+  "installer_devices": [
+    "RMX2121",
+    "RMX2121CN"
+  ],
+  "ramdisk_file_hashes_checked": 3665,
+  "mtk_display_patch_present": true,
+  "unchanged_from_build_8": [
+    "recovery.fstab",
+    "USB and HAL init scripts",
+    "Keymaster helper",
+    "pinned Magisk 30.7 installer and policy"
+  ],
+  "updated_fbe_backup_marker_present": true,
+  "mtp_library_updated": true,
+  "battery_reader_present": true,
+  "offline_checks_passed": true,
+  "device_tested": false,
+  "phone_modified": false,
+  "scope": "Offline verification only. Build 8 remains the last device-tested build."
+}
