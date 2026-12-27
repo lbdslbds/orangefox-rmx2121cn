@@ -4,6 +4,8 @@
 export FOX_BUILD_DEVICE=RMX2121
 export FOX_TARGET_DEVICES="RMX2121,RMX2121CN"
 export FOX_VARIANT=FBEv1-CN
+# Device maintenance revision on the upstream R12.0 release.
+export FOX_MAINTAINER_PATCH_VERSION=1
 export TARGET_ARCH=arm64
 export FOX_VANILLA_BUILD=1
 # Keep the built-in addon available after recovery-only image installation.

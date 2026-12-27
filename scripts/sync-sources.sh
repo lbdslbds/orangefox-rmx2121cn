@@ -15,4 +15,11 @@ cd "$project_dir/vendor-tools/orangefox-sync"
 bash ./orangefox_sync.sh --branch 12.1 --path "$target"
 test -f "$target/build/envsetup.sh"
 test -f "$target/bootable/recovery/orangefox.mk"
-test -d "$target/vendor/recovery"
+test -f "$target/vendor/recovery/OrangeFox_vendor.sh"
+# The v038 sync helper logs some patch/clone failures but still exits zero.
+grep -Fq 'MetadataBuilder::GrowBlockDevicesToLiveSize' "$target/system/core/fs_mgr/liblp/builder.cpp"
+grep -Fq 'include bootable/recovery/orangefox_soong.mk' "$target/vendor/twrp/config/BoardConfigSoong.mk"
+for path in system/update_engine system/vold external/zstd; do
+  test -d "$target/$path/.git"
+  test "$(git -C "$target/$path" branch --show-current)" = fox_12.1
+done

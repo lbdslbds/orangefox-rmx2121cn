@@ -3,7 +3,7 @@
   "upstream_branch": "twrp-12.1_cn",
   "upstream_commit": "f18bb09091104cdfc92417c111037110de924327",
   "sync_url": "https://gitlab.com/OrangeFox/sync",
-  "sync_commit": "53a303ecfb622c516082d3e61dbaa7d9f02f0120",
+  "sync_commit": "d13bd8f021bb3c5223fc354e9e623dd01619f380",
   "backup_recovery_sha256": "82754800595758a987f05ec422b43f152c597c0eb5334a20847e5520462bb8c3",
   "boot_components": [
     {

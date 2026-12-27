@@ -53,7 +53,8 @@ unset OF_SKIP_FBE_DECRYPTION OF_SKIP_FBE_DECRYPTION_SDKVERSION
 lunch twrp_RMX2121-eng
 repo manifest -r -o "$output_dir/manifest.xml"
 {
-  for path in bootable/recovery vendor/recovery vendor/twrp; do
+  # These checkouts include OrangeFox replacements for manifest projects.
+  for path in bootable/recovery vendor/recovery vendor/twrp system/update_engine system/vold external/zstd; do
     printf '%s ' "$path"
     git -C "$path" rev-parse HEAD
   done

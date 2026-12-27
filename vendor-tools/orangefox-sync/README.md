@@ -11,7 +11,7 @@ cd sync
 
 SSH may also be used to fetch these tools: `git clone git@gitlab.com:OrangeFox/sync.git`.
 
-Supported `--branch` values are `16.0`, `14.1` (experimental), and `12.1`.
+Supported `--branch` values are `16.0`, `14.1`, and `12.1`.
 Always supply an absolute checkout path to `--path`.
 
 ## Android 16: complete no-WLAN manifest
@@ -91,7 +91,7 @@ cd ~/OrangeFox_sync/sync
 ./orangefox_sync.sh --branch 12.1 --path ~/fox_12.1
 ```
 
-Substitute `14.1` and a separate destination for the experimental 14.1 branch.
+Substitute `14.1` and a separate destination for the 14.1 branch.
 Syncing can take a long time and requires substantial disk space. If syncing
 gets stuck, interrupt it with Ctrl-C and rerun the script. To use SSH for the
 separately cloned OrangeFox recovery and vendor projects, export `USE_SSH=1` or

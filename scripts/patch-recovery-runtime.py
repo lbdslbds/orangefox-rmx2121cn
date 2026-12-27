@@ -6,7 +6,7 @@ import sys
 
 ROOT = pathlib.Path(sys.argv[1])
 EXPECTED = {
-    "partitionmanager.cpp": "12105816ea9d1f4aa8dc3621b41737584de7c698f02bbaff70a0d1495a772aaa",
+    "partitionmanager.cpp": "0f7edf952a7fd3d782cce71bc0f142b346c64622fe3c0414f65b926234e5acc9",
     "etc/init.rc": "d6eb97edb36a2af18b9243df3cce976745ad0a35c0e8edd1072fb29ca1eb07a8",
 }
 

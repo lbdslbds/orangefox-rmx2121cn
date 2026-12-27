@@ -4,8 +4,8 @@
 # - Android 16 uses the complete OrangeFox manifest without local patches or clones
 # - Legacy branches patch a twrp minimal manifest and clone OrangeFox projects
 # - Author:  DarthJabba9
-# - Version: generic:031
-# - Date:    28 September 2026
+# - Version: generic:038
+# - Date:    10 December 2026
 #
 # 	* Changes for v007 (20220430)  - make it clear that fox_12.1 is not ready
 # 	* Changes for v008 (20220708)  - fox_12.1 is now ready
@@ -32,11 +32,18 @@
 # 	* Changes for v029 (20260913)  - use the new unified ('main') branch of the vendor tree
 # 	* Changes for v030 (20260922)  - sync fox_16.0 directly from the complete OrangeFox manifest
 #	* Changes for v031 (20260928)  - Make 'TW_NO_HAPTICS' generally visible (fox_12.1 and fox_14.1)
+#	* Changes for v032 (20261014)  - Refactor parts of the script; consolidate the system patches (remove separate diffs for vold, update_engine, etc)
+#	* Changes for v033 (20261107)  - Edit fox_12.1/fox_14.1 make files to process 'BOARD_RECOVERY_IMAGE_PREPARE' before calculating checksums
+#	* Changes for v034 (20261124)  - Clone the managed fox_14.1 system/update_engine from the OrangeFox gitlab repository, for zstd support
+#	* Changes for v035 (20261202)  - Clone the managed fox_12.1 system/update_engine from the OrangeFox gitlab repository, for zstd support
+#	* Changes for v036 (20261205)  - Clone the managed fox_12.1 external/zstd from the OrangeFox gitlab repository, for inline building
+#	* Changes for v037 (20261210)  - Clone the managed fox_14.1 external/zstd from the OrangeFox gitlab repository, for inline building
+#	* Changes for v038 (20261210_v2)- Clone the managed fox_12.1/fox_14.1 system/vold from the OrangeFox gitlab repository
 #
 # ***************************************************************************************
 
 # the version number of this script
-SCRIPT_VERSION="20260928";
+SCRIPT_VERSION="20261210_v2";
 
 # the base version of the current OrangeFox
 FOX_BASE_VERSION="R12.0";
@@ -66,7 +73,7 @@ do_fox_141() {
 	TWRP_BRANCH="twrp-14";
 	DEVICE_BRANCH="android-14";
 	TW_DEVICE_BRANCH="android-14.1";
-	test_build_device="vayu"; # the device whose tree we can clone for compiling a test build
+	test_build_device="peridot_new"; # the device whose tree we can clone for compiling a test build
 	[ -z "$MANIFEST_DIR" ] && MANIFEST_DIR="$BASE_DIR/$FOX_DEF_BRANCH";
 }
 
@@ -93,7 +100,7 @@ help_screen() {
   echo "    -b, -B, --branch <branch>		get the manifest for '<branch>'";
   echo "    	'<branch>' must be one of the following branches:";
   echo "    		16.0 (complete no-WLAN OrangeFox manifest, including Mondrian)";
-  echo "    		14.1 (note that this branch is *EXPERIMENTAL*)";
+  echo "    		14.1";
   echo "    		12.1";
   echo "Examples:";
   echo "    $0 --branch 16.0 --path ~/OrangeFox_16.0";
@@ -190,18 +197,15 @@ update_environment() {
 
   # the "diff" file(s) that will be used to patch the original manifest
   PATCH_FILE="$BASE_DIR/patches/patch-manifest-$FOX_DEF_BRANCH.diff";
-  PATCH_VOLD="$BASE_DIR/patches/patch-vold-$FOX_DEF_BRANCH.diff";
   PATCH_REMOVE_MINIMAL="$BASE_DIR/patches/patch-remove-minimal-$FOX_DEF_BRANCH.diff";
-  PATCH_UPDATE_ENGINE="$BASE_DIR/patches/patch-update-engine-$FOX_DEF_BRANCH.diff";
   PATCH_VENDOR_TWRP="$BASE_DIR/patches/patch-vendor-twrp-$FOX_DEF_BRANCH.diff";
+  PATCH_SYSTEM_REPOS="$BASE_DIR/patches/patch-system-$FOX_DEF_BRANCH.diff";
 
   # the directory in which the patch of the manifest will be executed
   MANIFEST_BUILD_DIR="$MANIFEST_DIR/build";
 
   # other possibly relevant patch directories
   MANIFEST_SYSTEM_DIR="$MANIFEST_DIR/system";
-  MANIFEST_VOLD_DIR="$MANIFEST_SYSTEM_DIR/vold";
-  MANIFEST_UPDATE_ENGINE_DIR="$MANIFEST_SYSTEM_DIR/update_engine";
   MANIFEST_REPO_MANIFESTS_DIR="$MANIFEST_DIR/.repo/manifests";
   MANIFEST_VENDOR_TWRP_DIR="$MANIFEST_DIR/vendor/twrp";
 }
@@ -220,7 +224,8 @@ init_script() {
 
 # try to optimise syncing
 repo_sync() {
-	repo sync --force-sync -c -j$(nproc --all) --no-clone-bundle --no-tags "$@";
+	repo sync --force-sync -c -j4 --no-clone-bundle --no-tags "$@";
+#	repo sync --force-sync -c -j$(nproc --all) --no-clone-bundle --no-tags "$@";
 }
 
 # repo init and repo sync
@@ -249,12 +254,12 @@ patch_vendor_twrp() {
 	[ "$?" = "0" ] && echo "-- The $TWRP_BRANCH vendor/twrp has been patched successfully" || echo "-- Error! Failed to patch the $TWRP_BRANCH vendor/twrp !";
 }
 
-# patch the system/update_engine
-patch_update_engine() {
-	echo "-- Patching the $TWRP_BRANCH system/update_engine for building OrangeFox for native $DEVICE_BRANCH devices ...";
-	cd $MANIFEST_UPDATE_ENGINE_DIR;
-	patch -p1 < $PATCH_UPDATE_ENGINE;
-	[ "$?" = "0" ] && echo "-- The $TWRP_BRANCH system/update_engine has been patched successfully" || echo "-- Error! Failed to patch the $TWRP_BRANCH system/update_engine !";
+# patch the system/ repositories
+patch_system_repos() {
+	echo "-- Patching the $TWRP_BRANCH system/ for building OrangeFox for native $DEVICE_BRANCH devices ...";
+	cd $MANIFEST_SYSTEM_DIR;
+	patch -p1 < $PATCH_SYSTEM_REPOS;
+	[ "$?" = "0" ] && echo "-- The $TWRP_BRANCH system/ has been patched successfully" || echo "-- Error! Failed to patch the $TWRP_BRANCH system/ !";
 }
 
 # patch the build system for OrangeFox
@@ -266,11 +271,6 @@ patch_minimal_manifest() {
 
    # --- 14.1 branch
    if [ "$BASE_VER" = "14" -o "$FOX_BRANCH" = "fox_14.1" ]; then
-      echo "-- Patching the $TWRP_BRANCH system/vold for building OrangeFox for native $DEVICE_BRANCH devices ...";
-      cd $MANIFEST_VOLD_DIR;
-      patch -p1 < $PATCH_VOLD;
-      [ "$?" = "0" ] && echo "-- The $TWRP_BRANCH system/vold has been patched successfully" || echo "-- Error! Failed to patch the $TWRP_BRANCH system/vold !";
-
       echo "-- Patching the $TWRP_BRANCH .repo/manifests for building OrangeFox for native $DEVICE_BRANCH devices ...";
       cd $MANIFEST_REPO_MANIFESTS_DIR;
       patch -p1 < $PATCH_REMOVE_MINIMAL;
@@ -296,9 +296,10 @@ patch_minimal_manifest() {
 	fi
       done
    fi
+   # --- end 14.1 branch
 
-   # patch system/update_engine
-   patch_update_engine;
+   # patch the system/ repos
+   patch_system_repos;
 
    # patch vendor/twrp
    patch_vendor_twrp;
@@ -308,6 +309,54 @@ patch_minimal_manifest() {
    echo "#" &> $SYNC_LOG;
    echo "MANIFEST_DIR=$MANIFEST_DIR" >> $SYNC_LOG;
    echo "#" >> $SYNC_LOG;
+}
+
+# get our own hosted system/update_engine
+clone_system_update_engine() {
+   if [ "$BASE_VER" = "14" -o "$FOX_BRANCH" = "fox_14.1" -o "$BASE_VER" = "12" -o "$FOX_BRANCH" = "fox_12.1" ]; then
+	cd $MANIFEST_DIR/;
+	local sys_upd_engine="$MANIFEST_DIR/system/update_engine";
+	local URL="https://gitlab.com/OrangeFox/system/update_engine.git";
+	if [ "$USE_SSH" = "1" ]; then
+		URL="git@gitlab.com:OrangeFox/system/update_engine.git";
+	fi
+	echo "-- Cloning the $FOX_BRANCH system/update_engine ...";
+	rm -rf $sys_upd_engine;
+	git clone $URL -b $FOX_BRANCH $sys_upd_engine;
+	[ "$?" = "0" ] && echo "-- $FOX_BRANCH system/update_engine successfully cloned." || echo "-- Error cloning $FOX_BRANCH system/update_engine! Clone $URL manually!";
+   fi
+}
+
+# get our own hosted system/vold
+clone_system_vold() {
+   if [ "$BASE_VER" = "14" -o "$FOX_BRANCH" = "fox_14.1" -o "$BASE_VER" = "12" -o "$FOX_BRANCH" = "fox_12.1" ]; then
+	cd $MANIFEST_DIR/;
+	local sys_upd_vold="$MANIFEST_DIR/system/vold";
+	local URL="https://gitlab.com/OrangeFox/system/vold.git";
+	if [ "$USE_SSH" = "1" ]; then
+		URL="git@gitlab.com:OrangeFox/system/vold.git";
+	fi
+	echo "-- Cloning the $FOX_BRANCH system/vold ...";
+	rm -rf $sys_upd_vold;
+	git clone $URL -b $FOX_BRANCH $sys_upd_vold;
+	[ "$?" = "0" ] && echo "-- $FOX_BRANCH system/vold successfully cloned." || echo "-- Error cloning $FOX_BRANCH system/vold! Clone $URL manually!";
+   fi
+}
+
+# get our own hosted external/zstd (fox_12.1/fox_14.1 only)
+clone_external_zstd() {
+   if [ "$BASE_VER" = "12" -o "$FOX_BRANCH" = "fox_12.1" -o "$BASE_VER" = "14" -o "$FOX_BRANCH" = "fox_14.1" ]; then
+	cd $MANIFEST_DIR/;
+	local zstd_dir="$MANIFEST_DIR/external/zstd";
+	local URL="https://gitlab.com/OrangeFox/external/zstd.git";
+	if [ "$USE_SSH" = "1" ]; then
+		URL="git@gitlab.com:OrangeFox/external/zstd.git";
+	fi
+	echo "-- Cloning the $FOX_BRANCH external/zstd ...";
+	rm -rf $zstd_dir;
+	git clone $URL -b $FOX_BRANCH $zstd_dir;
+	[ "$?" = "0" ] && echo "-- $FOX_BRANCH external/zstd successfully cloned." || echo "-- Error cloning $FOX_BRANCH external/zstd! Clone $URL manually!";
+   fi
 }
 
 # get the qcom/twrp common stuff
@@ -508,6 +557,12 @@ WorkNow() {
     get_twrp_minimal_manifest;
 
     patch_minimal_manifest;
+
+    clone_system_update_engine;
+
+    clone_system_vold;
+
+    clone_external_zstd;
 
     clone_common;
 
