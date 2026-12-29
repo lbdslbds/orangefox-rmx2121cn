@@ -1,0 +1,47 @@
+{
+  "build_run": "52137991781",
+  "source_commit": "d590cc4f32fb135ed5421eab7a73011a2e5d63ef",
+  "version": "R12.0_1",
+  "device": "RMX2121CN",
+  "recovery_sha256": "fc965341fe7105ce5b805095c03bb904c2629e38550674bf6649121d35ccbae7",
+  "installed_via": "dedicated recovery image only",
+  "recovery_readback_verified": true,
+  "boot_unchanged": true,
+  "full_width_atomic_drm_and_touch_user_confirmed": true,
+  "adb_passed": true,
+  "decrypted_cold_and_post_fastbootd": true,
+  "existing_file_read_user_confirmed": true,
+  "data_backup_size_nonzero_after_decryption": true,
+  "windows_mtp_bidirectional_cold_and_post_fastbootd": true,
+  "fastbootd_getvars": {
+    "is-userspace": "yes",
+    "product": "RMX2121",
+    "is-logical:system": "yes"
+  },
+  "fastbootd_returned_to_recovery": true,
+  "battery_display_matched_kernel": [
+    99,
+    98
+  ],
+  "battery_status_during_core_checks": "Not charging",
+  "android_normal_startup_passed": true,
+  "magisk_payload_and_alias_hashes_verified": true,
+  "observed_issues": [
+    "The phone supplied power to a USB PD computer while acting as the USB data device. Both recovery boots showed SRC_READY.",
+    "The upstream torch action reported Flashlight file not found. A generic LED brightness path is absent.",
+    "As on build 8, the recovery log reports tzdata APEX and my_company/my_preload mount failures. User storage decrypted and Windows MTP passed."
+  ],
+  "temporary_tests_only": [
+    "Clearing the OTG flag alone left the active power role unchanged. A PD sink request restored USB online and Charging. The user confirmed the charging indicator. Windows MTP still worked both ways.",
+    "The MT6360 test at low torch duty visibly lit then went out. The proposed driver also completed two on/off cycles in RAM. These changes are not part of build 9."
+  ],
+  "not_tested": [
+    "OrangeFox ZIP execution",
+    "Magisk install or uninstall",
+    "Full data backup/restore",
+    "Locked secondary user",
+    "Linux MTP timestamps",
+    "GUI CPU temperature",
+    "OTG host accessories"
+  ]
+}

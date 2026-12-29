@@ -1,6 +1,6 @@
 # OrangeFox 云编译工程：realme X7 Pro / RMX2121CN
 
-**最新构建为 [第 9 轮 R12.0_1](https://github.com/lbdslbds/orangefox-rmx2121cn/actions/runs/52137991781)，已通过离线检查，未做实机测试。**
+**[第 9 轮 R12.0_1](https://github.com/lbdslbds/orangefox-rmx2121cn/actions/runs/52137991781) 已完成实机检查，发现 USB-C 反向供电和手电筒按钮失效两个问题。**
 上游版本仍为 R12.0，`_1` 是本机型的维护修订号。安装包为
 `OrangeFox-R12.0_1_FBEv1-CN-Unofficial-RMX2121.zip`。镜像和安装包的 SHA256 见
 [校验清单](reports/build-9/SHA256SUMS.txt)，[离线报告](reports/build-9/offline-check.json)记录了校验范围。
@@ -11,9 +11,11 @@
 本次还包含 Linux 主机读取 MTP 日期时的兼容性修复和 CPU 温度读数修复。
 设备树沿用第 8 轮的全宽显示、自动解密、USB、电量和内置 Magisk 30.7 配置。
 
-**最近完成实机验证的是[第 8 轮](reports/build-8/device-check.json)。**
-在本机当前自制 ROM 和凭据配置下，已确认全屏、触摸、电量、ADB、自动解密、MTP、fastbootd 进出和 Android 启动。
-内置 Magisk 安装和恢复原 boot 的验证范围见 [Magisk 记录](MAGISK-DEVICE-TEST.md)。
+**[第 9 轮实机记录](reports/build-9/device-check.json)** 覆盖当前自制 ROM 的全屏、触摸、电量、ADB、自动解密、Windows MTP 双向传输、fastbootd 进出和 Android 启动。
+在本机连接的 USB PD 电脑上，电量及未充电标志与内核一致，但手机实际在向电脑供电。
+临时切换为受电端后恢复充电。手电筒按钮找不到通用 LED 节点，单独调用 MT6360 驱动可正常亮灭。
+这两个临时测试均未改写第 9 轮镜像。第 8 轮和第 9 轮均有时区 APEX、`my_company`、`my_preload` 挂载报错。
+此前内置 Magisk 安装和恢复原 boot 的验证范围见 [第 8 轮记录](reports/build-8/device-check.json) 和 [Magisk 记录](MAGISK-DEVICE-TEST.md)。
 历史测试包括[第 7 轮电量修复](BATTERY-DEVICE-TEST.md)和[第 6 轮核心功能](FINAL-DEVICE-TEST.md)。
 
 适配目标是本机自制 ColorOS 移植 ROM：系统声明 Android 17 / API 37，vendor 为
