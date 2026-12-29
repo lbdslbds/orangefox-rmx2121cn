@@ -27,8 +27,21 @@
 
 on early-init
     setprop sys.usb.configfs 0
-    write /sys/class/power_supply/usb/otg_switch 1
-    write /sys/class/oplus_chg/usb/otg_switch 1
+
+# This phone can negotiate source + device with a USB-C computer. Leave
+# peripheral power negotiation out of the gadget/FunctionFS binding actions.
+service rmx2121-usb-power /system/bin/sh /system/bin/rmx2121-usb-power.sh
+    user root
+    group root
+    seclabel u:r:recovery:s0
+    disabled
+    oneshot
+
+on boot
+    start rmx2121-usb-power
+
+on property:sys.usb.state=*
+    start rmx2121-usb-power
 
 on fs
     mkdir /config

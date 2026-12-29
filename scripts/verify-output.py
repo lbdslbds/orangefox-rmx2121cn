@@ -29,7 +29,7 @@ def ramdisk_files(archive, include_symlinks=False):
     raise ValueError("Missing newc trailer")
 
 
-def inspect_runtime(data, expected_script):
+def inspect_runtime(data, expected_script, expected_power):
     ksize, rsize, page = (struct.unpack_from("<I", data, offset)[0] for offset in (8, 16, 36))
     offset = page + (ksize + page - 1) // page * page
     files = ramdisk_files(gzip.decompress(data[offset:offset + rsize]))
@@ -56,6 +56,15 @@ def inspect_runtime(data, expected_script):
         raise ValueError("Pinned Magisk integrity policy absent from compiled recovery")
     generic = files["system/etc/init/hw/init.rc"].decode()
     device_usb = files["init.recovery.usb.rc"].decode()
+    if (files.get("system/bin/rmx2121-usb-power.sh") != expected_power or
+            "otg_switch 1" in device_usb or
+            "service rmx2121-usb-power /system/bin/sh /system/bin/rmx2121-usb-power.sh" not in device_usb or
+            "on boot\n    start rmx2121-usb-power" not in device_usb):
+        raise ValueError("USB power role handling missing or stale")
+    for marker in (b"/dev/flashlight", b"/sys/class/flashlight/mt-flash-led1/mode",
+                   b"RMX2121: MT6360 torch"):
+        if marker not in files["system/bin/recovery"]:
+            raise ValueError("Compiled MT6360 torch hook missing")
     device_hal = files["init.recovery.mt6889.rc"].decode()
     if "on property:sys.usb.config=fastboot\n    start fastbootd\n" in generic:
         raise ValueError("Duplicate generic fastboot service action remains")
@@ -72,6 +81,8 @@ def inspect_runtime(data, expected_script):
     return {"helper_sha256": hashlib.sha256(expected_script).hexdigest(),
             "pre_decryption_hook_present": True, "single_fastboot_usb_action": True,
             "fastboot_ms_os_descriptors_disabled": True,
+            "usb_power_helper_sha256": hashlib.sha256(expected_power).hexdigest(),
+            "no_forced_otg_at_startup": True, "mt6360_torch_present": True,
             "direct_battery_reader_present": True,
             "bundled_magisk_sha256": addon_hash,
             "bundled_magisk_uninstall_alias_present": True}
@@ -122,7 +133,8 @@ def main():
         image_path = images[0]
     image_report = inspect_image(image_path.read_bytes(), provenance)
     helper = provenance_path.parent / "device/realme/RMX2121/recovery/root/system/bin/rmx2121-keymaster-props.sh"
-    runtime_report = inspect_runtime(image_path.read_bytes(), helper.read_bytes())
+    power = helper.with_name("rmx2121-usb-power.sh")
+    runtime_report = inspect_runtime(image_path.read_bytes(), helper.read_bytes(), power.read_bytes())
     archives = sorted(product.glob("OrangeFox*.zip"))
     if not archives:
         raise ValueError("Official OrangeFox installer ZIP was not generated")

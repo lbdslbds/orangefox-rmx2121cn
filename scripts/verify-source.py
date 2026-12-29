@@ -27,6 +27,11 @@ assert hashlib.sha256(addon.read_bytes()).hexdigest() == "e0d32d2123532860f97123
 setup = (tree / "vendorsetup.sh").read_text()
 assert "export FOX_MOVE_MAGISK_INSTALLER_TO_RAMDISK=1" in setup
 assert "prebuilt/Magisk-v30.7.apk" in setup
+usb = (tree / "recovery/root/init.recovery.usb.rc").read_text()
+power = tree / "recovery/root/system/bin/rmx2121-usb-power.sh"
+assert "otg_switch 1" not in usb
+assert "service rmx2121-usb-power /system/bin/sh /system/bin/rmx2121-usb-power.sh" in usb
+assert 'echo sink > "$port/power_role"' in power.read_text()
 fstab = (tree / "recovery/root/system/etc/recovery.fstab").read_text()
 for name in ("system_ext", "my_manifest", "my_bigball"):
     assert f"{name} /{name} erofs" in fstab
