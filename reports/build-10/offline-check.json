@@ -1,0 +1,35 @@
+{
+  "device": "RMX2121CN",
+  "version": "R12.0_2",
+  "build_commit": "bd488402d900774e8e164e878e14f88f6a81c14d",
+  "workflow_run": "52511308151",
+  "github_artifact_sha256": "66c9d816f1dd6117af75631e98d9331e0a89093fffeff9d50327e9bb5024ff35",
+  "image": "OrangeFox-R12.0_2-RMX2121CN.img",
+  "image_sha256": "a2e860cbea71fdf606eb90935de6b4e1fd36fde2c959f3cec8cc76cfa3109cba",
+  "installer": "OrangeFox-R12.0_2_FBEv1-CN-Unofficial-RMX2121.zip",
+  "installer_sha256": "952c327af393e9fae8e4cb47868e06062ae0c80b30530c882cf042624a7c71d7",
+  "image_bytes": 134217728,
+  "same_kernel_dtb_dtbo_as_build_9": true,
+  "zip_crc_and_embedded_recovery_passed": true,
+  "installer_devices": [
+    "RMX2121",
+    "RMX2121CN"
+  ],
+  "ramdisk_file_hashes_checked": 3666,
+  "mtk_display_patch_present": true,
+  "runtime": {
+    "helper_sha256": "909a34b191399af75b1bcd3d91608c5b6625e7d6247db44d155cafba63afc574",
+    "pre_decryption_hook_present": true,
+    "single_fastboot_usb_action": true,
+    "fastboot_ms_os_descriptors_disabled": true,
+    "usb_power_helper_sha256": "13a6a0c0551e4a38b5b089961e23c1a88879faf2899bf3f2acfd8bdf2cab265a",
+    "no_forced_otg_at_startup": true,
+    "mt6360_torch_present": true,
+    "direct_battery_reader_present": true,
+    "bundled_magisk_sha256": "e0d32d2123532860f97123d927b1bb86c4e08e6fd8a48bfc6b5bee0afae9ebd5",
+    "bundled_magisk_uninstall_alias_present": true
+  },
+  "torch_compiled_from_checked_sources": true,
+  "actions_annotations": [],
+  "offline_checks_passed": true
+}

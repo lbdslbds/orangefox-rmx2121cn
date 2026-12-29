@@ -1,0 +1,109 @@
+{
+  "device": "RMX2121CN",
+  "version": "R12.0_2",
+  "date": "2026-12-29",
+  "build_run": "52511308151",
+  "source_commit": "bd488402d900774e8e164e878e14f88f6a81c14d",
+  "recovery_sha256": "a2e860cbea71fdf606eb90935de6b4e1fd36fde2c959f3cec8cc76cfa3109cba",
+  "installer_sha256": "952c327af393e9fae8e4cb47868e06062ae0c80b30530c882cf042624a7c71d7",
+  "scope": "One phone on the current custom ROM, connected to the same Windows USB PD computer. Only the dedicated recovery partition was flashed.",
+  "recovery_readback_verified": true,
+  "boot_unchanged": true,
+  "recovery_retained": true,
+  "torch": {
+    "result": "passed",
+    "control": "OrangeFox menu",
+    "driver": "MT6360",
+    "mode": "torch",
+    "duty_index": 1,
+    "requested_mA": 50,
+    "on_off_cycles": 8,
+    "driver_on_seconds": [
+      0.45,
+      0.221,
+      0.188,
+      0.179,
+      0.188,
+      0.353,
+      8.387,
+      4.65
+    ],
+    "user_confirmed_light_and_icon": true,
+    "user_confirmed_sustained_on_then_off": true,
+    "final_modes": [
+      "Off",
+      "Off"
+    ],
+    "two_minute_timeout_tested": false
+  },
+  "usb_power": {
+    "result": "Automatic recovery to sink passed. Transient sourcing remains during startup and briefly on cable reconnect.",
+    "build_9_same_setup": "source, USB input offline, not charging",
+    "build_10_steady_state": "sink, data device, USB input online, Charging",
+    "manual_power_or_usb_changes": false,
+    "user_confirmed_charging_icon": true,
+    "user_confirmed_icon_after_replug": true,
+    "battery_capacity_percent": 100,
+    "timing_method": "Seconds from kernel boot. Intervals use the source VBUS 5000 mV and 0 mV notifications. No external current or power meter was used.",
+    "vbus_log": {
+      "cold": {
+        "source_start_s": 3.6996,
+        "source_off_s": 17.7818,
+        "source_interval_s": 14.0823,
+        "second_stage_init_s": 5.832,
+        "stable_sink_samples": 3,
+        "usb_online": true,
+        "otg_switch": 0,
+        "data_role": "device"
+      },
+      "post-fastbootd": {
+        "source_start_s": 3.688,
+        "source_off_s": 16.7772,
+        "source_interval_s": 13.0892,
+        "second_stage_init_s": 5.835,
+        "stable_sink_samples": 4,
+        "usb_online": true,
+        "otg_switch": 0,
+        "data_role": "device"
+      },
+      "after-replug": {
+        "source_start_s": 73.4509,
+        "source_off_s": 73.4889,
+        "source_interval_s": 0.038
+      }
+    },
+    "early_source_observed_before_second_stage_init": true,
+    "zero_reverse_power_throughout_boot": false,
+    "replug_restored_sink": true
+  },
+  "regression": {
+    "full_screen_and_touch_user_confirmed": true,
+    "adb": true,
+    "automatic_decryption_cold_and_after_fastbootd": true,
+    "windows_mtp_bidirectional_and_hash_verified": [
+      "cold",
+      "after_fastbootd",
+      "after_replug"
+    ],
+    "mtp_test_files_removed": true,
+    "fastbootd_queries": {
+      "is-userspace": "yes",
+      "product": "RMX2121",
+      "is-logical:system": "yes"
+    },
+    "returned_to_recovery_from_fastbootd": true,
+    "magisk_payload_and_alias_hashes": true,
+    "android_boot_completed": true,
+    "android_usb_sink": true
+  },
+  "known_log_messages": "The same tzdata APEX, my_company and my_preload mount errors were present on builds 8 and 9. They did not prevent these tests.",
+  "not_tested": [
+    "OTG peripherals",
+    "other hosts, chargers or cables",
+    "OrangeFox ZIP execution",
+    "Magisk installation or removal",
+    "full backup and restore",
+    "Linux MTP",
+    "net charge rate"
+  ]
+}

@@ -1,0 +1,2 @@
+a2e860cbea71fdf606eb90935de6b4e1fd36fde2c959f3cec8cc76cfa3109cba  OrangeFox-R12.0_2-RMX2121CN.img
+952c327af393e9fae8e4cb47868e06062ae0c80b30530c882cf042624a7c71d7  OrangeFox-R12.0_2_FBEv1-CN-Unofficial-RMX2121.zip

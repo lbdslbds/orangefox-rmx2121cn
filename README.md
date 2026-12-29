@@ -1,20 +1,22 @@
 # OrangeFox 云编译工程：realme X7 Pro / RMX2121CN
 
-**[第 9 轮 R12.0_1](https://github.com/lbdslbds/orangefox-rmx2121cn/actions/runs/52137991781) 已完成实机检查，发现 USB-C 反向供电和手电筒按钮失效两个问题。**
-上游版本仍为 R12.0，`_1` 是本机型的维护修订号。安装包为
-`OrangeFox-R12.0_1_FBEv1-CN-Unofficial-RMX2121.zip`。镜像和安装包的 SHA256 见
-[校验清单](reports/build-9/SHA256SUMS.txt)，[离线报告](reports/build-9/offline-check.json)记录了校验范围。
+**[第 10 轮 R12.0_2](https://github.com/lbdslbds/orangefox-rmx2121cn/actions/runs/52511308151) 已通过手电筒实测。连接本次测试的 USB PD 电脑时，进入界面后可自动恢复受电，启动早期仍有短暂反向供电。**
+上游版本为 R12.0，`_2` 是本机型的维护修订号。安装包为
+`OrangeFox-R12.0_2_FBEv1-CN-Unofficial-RMX2121.zip`。镜像和安装包的 SHA256 见
+[校验清单](reports/build-10/SHA256SUMS.txt)。[离线报告](reports/build-10/offline-check.json) 和 [实机记录](reports/build-10/device-check.json) 分别列出验证范围。
+
+- 手电筒沿用原菜单，直接调用 MT6360 的 50 mA 常亮档。菜单和驱动记录的 8 次开关一致，最长一次亮了 8.39 秒，最后两路灯均关闭。用户确认灯光和图标同步。本次未等待两分钟超时关灯。
+- USB-C 启动时不再强制开启 OTG。首次进入 recovery 和从 fastbootd 返回时，内核日志分别记录约 14.1 秒、13.1 秒的对外供电，随后自动切换到受电端。拔插同一条线时又记录到约 38 毫秒的对外供电。时间取自 VBUS 日志，未用外接电表测量电流。
+- 测试只刷写独立 recovery 镜像，boot 哈希保持不变。全屏、触摸、ADB、自动解密、Windows MTP 双向传输、fastbootd 查询与返回、Android 启动均通过。未测试 OTG 外设、其他主机或充电器。
+- 与第 8、9 轮相同，日志仍有时区 APEX、`my_company`、`my_preload` 挂载报错。本次测试的功能均可使用。
 
 这一版采用 2026 年 12 月 26 日的 [OrangeFox 主程序](https://gitlab.com/OrangeFox/bootable/Recovery/-/commit/f90ffc27bbff67e4e9642bad16c74d9fba26aa0f)
 和 [vendor](https://gitlab.com/OrangeFox/vendor/recovery/-/commit/b901ba936f5f6e10ed95c17c9c4ae549f92b49de)。
 计算 Data 备份大小时会避开尚未解锁的用户目录，无法确认用户解锁状态时会停止备份并提示。
 本次还包含 Linux 主机读取 MTP 日期时的兼容性修复和 CPU 温度读数修复。
-设备树沿用第 8 轮的全宽显示、自动解密、USB、电量和内置 Magisk 30.7 配置。
+设备树沿用第 8 轮的全宽显示、自动解密、fastbootd USB 描述符、电量和内置 Magisk 30.7 配置。
 
-**[第 9 轮实机记录](reports/build-9/device-check.json)** 覆盖当前自制 ROM 的全屏、触摸、电量、ADB、自动解密、Windows MTP 双向传输、fastbootd 进出和 Android 启动。
-在本机连接的 USB PD 电脑上，电量及未充电标志与内核一致，但手机实际在向电脑供电。
-临时切换为受电端后恢复充电。手电筒按钮找不到通用 LED 节点，单独调用 MT6360 驱动可正常亮灭。
-这两个临时测试均未改写第 9 轮镜像。第 8 轮和第 9 轮均有时区 APEX、`my_company`、`my_preload` 挂载报错。
+[第 9 轮实机记录](reports/build-9/device-check.json) 记录了持续反向供电和手电筒按钮失效的复现过程。
 此前内置 Magisk 安装和恢复原 boot 的验证范围见 [第 8 轮记录](reports/build-8/device-check.json) 和 [Magisk 记录](MAGISK-DEVICE-TEST.md)。
 历史测试包括[第 7 轮电量修复](BATTERY-DEVICE-TEST.md)和[第 6 轮核心功能](FINAL-DEVICE-TEST.md)。
 
@@ -82,7 +84,7 @@ ADB/MTP 模式恢复该选项；第 6 轮已确认无需手动 USB 属性修改�
 上游已经修正 vendor/twrp 的补丁路径。构建脚本在加载 AOSP
 envsetup 时允许可选初始化脚本返回非零，然后核查 lunch/mka 函数并严格检查编译结果。
 每次构建保存 `manifest.xml`。同步工具额外检出的 OrangeFox 主程序、vendor、vold、update_engine 和 zstd 的实际提交见
-[本轮源码记录](reports/build-9/source-commits.txt)。上游分支会继续变化。
+[本轮源码记录](reports/build-10/source-commits.txt)。上游分支会继续变化。
 
 已有的版权声明保留。OrangeFox 源码按其原始许可证使用；对外发布修改后的成品时，
 应同时保留并提供相应源码和修改，预编译内核的对应源码也需要由其原提供者确认。
